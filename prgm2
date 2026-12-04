@@ -1,0 +1,62 @@
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+img = cv2.imread("image.jpg")
+
+if img is None:
+    print("Image not found")
+    exit()
+
+
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+
+noisy = gray.copy()
+
+rows, cols = gray.shape
+noise = np.random.random((rows, cols))
+
+
+noisy[noise < 0.05] = 255
+
+noisy[noise > 0.95] = 0
+
+
+mean = cv2.blur(noisy, (5, 5))
+
+median = cv2.medianBlur(noisy, 5)
+
+gaussian = cv2.GaussianBlur(noisy, (5, 5), 0)
+
+plt.figure(figsize=(10, 8))
+
+plt.subplot(2, 3, 1)
+plt.imshow(gray, cmap='gray')
+plt.title("Original Image")
+
+plt.subplot(2, 3, 2)
+plt.imshow(noisy, cmap='gray')
+plt.title("Noisy Image")
+
+plt.subplot(2, 3, 3)
+plt.imshow(mean, cmap='gray')
+plt.title("Mean Filter")
+
+plt.subplot(2, 3, 4)
+plt.imshow(median, cmap='gray')
+plt.title("Median Filter")
+
+plt.subplot(2, 3, 5)
+plt.imshow(gaussian, cmap='gray')
+plt.title("Gaussian Filter")
+
+plt.tight_layout()
+plt.show()
+
+cv2.imwrite("noisy.jpg", noisy)
+cv2.imwrite("mean.jpg", mean)
+cv2.imwrite("median.jpg", median)
+cv2.imwrite("gaussian.jpg", gaussian)
