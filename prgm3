@@ -1,0 +1,73 @@
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread("image.jpg")
+
+if img is None:
+    print("Image not found")
+    exit()
+
+resized = cv2.resize(img, (400, 400))
+
+cropped = resized[50:300, 50:300]
+
+gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
+
+sobel_x = cv2.Sobel(gray, cv2.CV_64F, 1, 0, ksize=3)
+sobel_y = cv2.Sobel(gray, cv2.CV_64F, 0, 1, ksize=3)
+
+sobel = cv2.magnitude(sobel_x, sobel_y)
+sobel = cv2.convertScaleAbs(sobel)
+
+kernel_x = np.array([[-1, 0, 1],
+                     [-1, 0, 1],
+                     [-1, 0, 1]])
+
+kernel_y = np.array([[-1, -1, -1],
+                     [ 0,  0,  0],
+                     [ 1,  1,  1]])
+
+prewitt_x = cv2.filter2D(gray, -1, kernel_x)
+prewitt_y = cv2.filter2D(gray, -1, kernel_y)
+
+prewitt = cv2.addWeighted(prewitt_x, 0.5,
+                          prewitt_y, 0.5, 0)
+
+canny = cv2.Canny(gray, 100, 200)
+
+plt.figure(figsize=(10, 8))
+
+plt.subplot(2, 3, 1)
+plt.imshow(cv2.cvtColor(resized, cv2.COLOR_BGR2RGB))
+plt.title("Resized Image")
+
+plt.subplot(2, 3, 2)
+plt.imshow(cropped, cmap='gray')
+plt.title("Cropped Image")
+
+plt.subplot(2, 3, 3)
+plt.imshow(gray, cmap='gray')
+plt.title("Grayscale Image")
+
+plt.subplot(2, 3, 4)
+plt.imshow(sobel, cmap='gray')
+plt.title("Sobel Edge")
+
+plt.subplot(2, 3, 5)
+plt.imshow(prewitt, cmap='gray')
+plt.title("Prewitt Edge")
+
+plt.subplot(2, 3, 6)
+plt.imshow(canny, cmap='gray')
+plt.title("Canny Edge")
+
+plt.tight_layout()
+plt.show()
+
+cv2.imwrite("resized.jpg", resized)
+cv2.imwrite("cropped.jpg", cropped)
+cv2.imwrite("sobel.jpg", sobel)
+cv2.imwrite("prewitt.jpg", prewitt)
+cv2.imwrite("canny.jpg", canny)
