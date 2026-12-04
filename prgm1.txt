@@ -2,21 +2,17 @@
 import cv2
 import matplotlib.pyplot as plt
 
-# Read the colour image
 img = cv2.imread("image.jpg")
 
-# Check image
+
 if img is None:
     print("Image not found")
     exit()
 
-# Convert colour image to grayscale
 gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
-# Apply Histogram Equalization
 equalized = cv2.equalizeHist(gray)
 
-# Display original and enhanced images
 plt.figure(figsize=(10, 6))
 
 plt.subplot(2, 2, 1)
@@ -29,12 +25,10 @@ plt.imshow(equalized, cmap='gray')
 plt.title("Equalized Image")
 plt.axis("off")
 
-# Plot original histogram
 plt.subplot(2, 2, 3)
 plt.hist(gray.ravel(), 256, [0, 256])
 plt.title("Original Histogram")
 
-# Plot equalized histogram
 plt.subplot(2, 2, 4)
 plt.hist(equalized.ravel(), 256, [0, 256])
 plt.title("Equalized Histogram")
@@ -42,5 +36,4 @@ plt.title("Equalized Histogram")
 plt.tight_layout()
 plt.show()
 
-# Save enhanced image
 cv2.imwrite("equalized.jpg", equalized)
