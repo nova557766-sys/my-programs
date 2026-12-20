@@ -1,0 +1,53 @@
+from collections import deque
+START = ("door", "corner", False, False)
+GOAL_POSITION = "under_banana"
+def next_states(state):
+    monkey, box, on_box, has_banana = state
+    result = []
+    if not on_box:
+        for pos in ["door", "corner", GOAL_POSITION]:
+            if pos != monkey:
+                result.append(
+                    ((pos, box, False, has_banana),
+                     f"Walk to {pos}")
+                )
+    if not on_box and monkey == box and box != GOAL_POSITION:
+        result.append(
+            ((GOAL_POSITION, GOAL_POSITION, False, has_banana),
+             "Push box to the banana position")
+        )
+    if not on_box and monkey == box:
+        result.append(
+            ((monkey, box, True, has_banana),
+             "Climb onto the box")
+        )
+    if on_box and monkey == GOAL_POSITION and box == GOAL_POSITION:
+        result.append(
+            ((monkey, box, True, True),
+             "Grab the banana")
+        )
+    return result
+def solve():
+    queue = deque([START])
+    parent = {START: (None, None)}
+    while queue:
+        state = queue.popleft()
+        if state[3]:
+            path = []
+            while parent[state][0] is not None:
+                prev, action = parent[state]
+                path.append(action)
+                state = prev
+            return list(reversed(path))
+        for nxt, action in next_states(state):
+            if nxt not in parent:
+                parent[nxt] = (state, action)
+                queue.append(nxt)
+    return None
+solution = solve()
+if solution:
+    print("Solution:")
+    for i, action in enumerate(solution, 1):
+        print(f"{i}. {action}")
+else:
+    print("No solution found.")
