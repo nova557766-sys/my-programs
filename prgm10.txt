@@ -1,0 +1,63 @@
+
+import heapq
+
+grid = [
+    [0,0,0,0,0],
+    [0,1,1,1,0],
+    [0,0,0,0,0],
+    [0,1,0,1,1],
+    [0,0,0,0,0]
+]
+
+start = (0,0)
+goal = (4,4)
+
+def heuristic(a, b):
+    return abs(a[0]-b[0]) + abs(a[1]-b[1])
+
+def astar():
+    queue = [(0, start)]
+    cost = {start: 0}
+    parent = {start: None}
+
+    while queue:
+        f, current = heapq.heappop(queue)
+
+        if current == goal:
+            path = []
+            while current:
+                path.append(current)
+                current = parent[current]
+            return path[::-1], cost[goal]
+
+        for dr, dc in [(0,1), (1,0), (0,-1), (-1,0)]:
+            r = current[0] + dr
+            c = current[1] + dc
+            nxt = (r,c)
+
+            if 0 <= r < 5 and 0 <= c < 5 and grid[r][c] == 0:
+                new_cost = cost[current] + 1
+
+                if new_cost < cost.get(nxt, float('inf')):
+                    cost[nxt] = new_cost
+                    parent[nxt] = current
+                    f = new_cost + heuristic(nxt, goal)
+                    heapq.heappush(queue, (f, nxt))
+
+    return None, None
+
+path, total = astar()
+
+if path:
+    print("Optimal path:")
+    print(" -> ".join(map(str, path)))
+    print("Path cost:", total)
+
+    for r, c in path:
+        grid[r][c] = 2
+
+    print("Grid (2 = path, 1 = obstacle, 0 = free):")
+    for row in grid:
+        print(row)
+else:
+    print("No path exists.")
