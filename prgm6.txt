@@ -1,0 +1,26 @@
+from itertools import permutations
+cities = ["Warehouse", "A", "B", "C"]
+distance = [
+    [0, 10, 15, 20],
+    [10, 0, 35, 25],
+    [15, 35, 0, 30],
+    [20, 25, 30, 0]
+]
+def tsp(distance):
+    n = len(distance)
+    best_route = None
+    best_cost = float("inf")
+    for perm in permutations(range(1, n)):
+        route = (0,) + perm + (0,)
+        cost = sum(
+            distance[route[i]][route[i + 1]]
+            for i in range(len(route) - 1)
+        )
+        if cost < best_cost:
+            best_cost = cost
+            best_route = route
+    return best_route, best_cost
+route, cost = tsp(distance)
+route_names = [cities[i] for i in route]
+print("Optimal route:", " -> ".join(route_names))
+print("Minimum travel distance:", cost)
